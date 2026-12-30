@@ -173,12 +173,17 @@ public enum DNSClient {
     public static func asn(_ ip: IPv4, server: IPv4) -> (asn: String, prefix: String, country: String, name: String)? {
         guard !ip.isPrivate else { return nil }
         let rev = ip.octets.reversed().map(String.init).joined(separator: ".")
-        guard let row = query("\(rev).origin.asn.cymru.com", DNSType.txt.rawValue, server: server).records.first(where: { $0.type == 16 })?.value else { return nil }
+        guard let row = text("\(rev).origin.asn.cymru.com", server) else { return nil }
         let f = row.split(separator: "|", omittingEmptySubsequences: false).map { $0.trimmingCharacters(in: .whitespaces) }
         guard f.count >= 3, let number = f[0].split(separator: " ").first else { return nil }
-        let who = query("AS\(number).asn.cymru.com", DNSType.txt.rawValue, server: server).records.first(where: { $0.type == 16 })?.value ?? ""
-        let name = who.split(separator: "|").last.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
+        let who: String = text("AS\(number).asn.cymru.com", server) ?? ""
+        let name: String = who.split(separator: "|").last.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
         return ("AS\(number)", f[1], f[2], name)
+    }
+
+    private static func text(_ name: String, _ server: IPv4) -> String? {
+        for r in query(name, DNSType.txt.rawValue, server: server).records where r.type == 16 { return r.value }
+        return nil
     }
 
     public static func reverse(_ ip: IPv4, server: IPv4, timeoutMs: Double = 1200) -> String? {

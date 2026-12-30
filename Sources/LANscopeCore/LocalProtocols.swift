@@ -141,8 +141,11 @@ enum UnicastMDNS {
             let type = ptr.name.replacingOccurrences(of: ".local", with: "")
             guard types.contains(type), ptr.value.hasSuffix("." + ptr.name) else { continue }
             let name = String(ptr.value.dropLast(ptr.name.count + 1))
-            let txt = records.first { $0.type == 16 && $0.name == ptr.value }?.strings ?? []
-            let port = records.first { $0.type == 33 && $0.name == ptr.value }?.port ?? 0
+            var txt: [String] = [], port: UInt16 = 0
+            for r in records.reversed() where r.name == ptr.value {
+                if r.type == 16 { txt = r.strings }
+                if r.type == 33 { port = r.port }
+            }
             let s = BonjourService(type: type, name: name, port: port, txt: BonjourService.parseTXT(txt))
             if !out.contains(where: { $0.id == s.id }) { out.append(s) }
         }
