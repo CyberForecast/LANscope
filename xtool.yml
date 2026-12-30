@@ -1,0 +1,5 @@
+version: 1
+bundleID: com.lanscope.app
+product: LANscope
+infoPath: Info.plist
+iconPath: Resources/AppIcon.png

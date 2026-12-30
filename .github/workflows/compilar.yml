@@ -1,0 +1,18 @@
+name: Compilar
+on:
+  push:
+    paths: ["Sources/**", "Tests/**", "Package.swift", ".github/workflows/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -version
+      - name: Compilar para iPhone (sin firmar)
+        run: |
+          set -o pipefail
+          xcodebuild -scheme LANscope -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E "error:|warning:|BUILD|\*\*" | sort -u

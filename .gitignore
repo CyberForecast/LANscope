@@ -1,0 +1,6 @@
+.build/
+xtool/
+.swiftpm/
+.sourcekit-lsp/
+*.ipa
+.DS_Store
