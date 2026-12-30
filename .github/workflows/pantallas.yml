@@ -27,7 +27,7 @@ jobs:
           B=$(plutil -extract CFBundleIdentifier raw xtool/LANscope.app/Info.plist)
           (cd /tmp && python3 -m http.server 8000 >/dev/null 2>&1 &)
           mkdir -p shots
-          for s in empty main device monitor mondetail editor tools history settings security ping ports web subnet; do
+          for s in monitor editor settings security; do
             SIMCTL_CHILD_DEMO=$s xcrun simctl launch --terminate-running-process $ID $B || true
             sleep 9; xcrun simctl io $ID screenshot --type=jpeg shots/$s.jpg
           done

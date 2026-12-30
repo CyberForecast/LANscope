@@ -308,6 +308,13 @@ struct Field: View {
     }
 }
 
+extension View {
+    /// Formularios con los mismos azules que el resto de la app.
+    func formStyle() -> some View {
+        scrollContentBackground(.hidden).background(Theme.background.ignoresSafeArea())
+    }
+}
+
 struct CopyButton: View {
     let text: String
     @State private var copied = false

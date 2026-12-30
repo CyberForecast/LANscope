@@ -236,7 +236,7 @@ struct DeviceEditor: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { Group {
                 Section("Nombre") { TextField(device.autoName ?? device.ip.description, text: $name) }
                 Section("Tipo") {
                     Picker("Tipo", selection: $kind) {
@@ -251,7 +251,8 @@ struct DeviceEditor: View {
                         .foregroundStyle(macValid ? Theme.secondary : Theme.bad)
                 }
                 Section("Notas") { TextField("Dónde está, de quién es…", text: $notes, axis: .vertical).lineLimit(3...8) }
-            }
+            }.listRowBackground(Theme.card) }
+            .formStyle()
             .navigationTitle("Editar equipo")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
