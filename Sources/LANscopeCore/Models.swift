@@ -162,6 +162,7 @@ public struct NetworkRecord: Codable, Identifiable, Hashable, Sendable {
     public var gateway: String?
     public var firstSeen: Date
     public var lastScan: Date
+    public init(id: String, name: String, cidr: String, gateway: String?, firstSeen: Date, lastScan: Date) { self.id=id;self.name=name;self.cidr=cidr;self.gateway=gateway;self.firstSeen=firstSeen;self.lastScan=lastScan }
 }
 
 public struct ScanRecord: Codable, Identifiable, Hashable, Sendable {
