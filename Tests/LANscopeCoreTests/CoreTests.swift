@@ -171,4 +171,20 @@ final class CoreTests: XCTestCase {
         for i in 0..<310 { t.add(.init(status: i % 2 == 0 ? .up : .down, ms: 10, detail: "")) }
         XCTAssertEqual(t.checks.count, 300); XCTAssertEqual(t.uptime, 50)
     }
+
+    /// Sockets de verdad contra el propio equipo.
+    func testLoopback() {
+        let me = IPv4("127.0.0.1")!
+        let r = ICMP.once(me)
+        XCTAssertNotNil(r.ms, r.error ?? "sin respuesta")
+        XCTAssertEqual(ICMP.sweep([me], rounds: 1, waitMs: 200).replies.count, 1)
+        var hops: [TraceHop] = []
+        XCTAssertNil(ICMP.traceroute(me) { hops.append($0) })
+        XCTAssertEqual(hops.first?.reached, true)
+        var states: [PortState] = []
+        TCP.scan((40000..<40300).map { (me, $0) }) { states.append($0.state) }
+        XCTAssertEqual(states.count, 300); XCTAssertGreaterThan(states.filter { $0 == .closed }.count, 290)
+        XCTAssertTrue(InterfaceInfo.all().contains { $0.address == "127.0.0.1" && $0.mask == "255.0.0.0" })
+        XCTAssertEqual(Resolver.ipv4("localhost"), [me])
+    }
 }
