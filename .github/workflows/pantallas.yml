@@ -1,0 +1,36 @@
+name: Pantallas
+on: { push: { branches: [prueba-pantallas] } }
+permissions: { contents: write }
+jobs:
+  sim:
+    if: "!contains(github.event.head_commit.message, 'capturas')"
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Motor en macOS
+        run: |
+          mkdir /tmp/core && cp -R Sources Tests /tmp/core && cd /tmp/core && rm -rf Sources/LANscope
+          printf '// swift-tools-version: 6.0\nimport PackageDescription\nlet package = Package(name:"C",platforms:[.macOS(.v14)],targets:[.target(name:"LANscopeCore"),.testTarget(name:"LANscopeCoreTests",dependencies:["LANscopeCore"])],swiftLanguageModes:[.v5])\n' > Package.swift
+          swift test --filter CoreTests 2>&1 | grep -E "error|Executed|warning"
+      - name: Empaquetar con xtool
+        run: |
+          brew install xtool-org/tap/xtool 2>&1 | tail -3
+          xtool --version || true
+          xtool dev build --triple arm64-apple-ios-simulator 2>&1 | tail -25
+          ls -R xtool | head -40; plutil -p xtool/LANscope.app/Info.plist | head -60
+      - name: Capturas
+        run: |
+          ID=$(xcrun simctl list devices available | grep -E "iPhone" | head -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b | tail -1
+          xcrun simctl install $ID xtool/LANscope.app
+          B=$(plutil -extract CFBundleIdentifier raw xtool/LANscope.app/Info.plist)
+          (cd /tmp && python3 -m http.server 8000 >/dev/null 2>&1 &)
+          mkdir -p shots
+          for s in empty main device monitor mondetail editor tools history settings security ping ports web subnet; do
+            SIMCTL_CHILD_DEMO=$s xcrun simctl launch --terminate-running-process $ID $B || true
+            sleep 9; xcrun simctl io $ID screenshot --type=jpeg shots/$s.jpg
+          done
+          ls ~/Library/Logs/DiagnosticReports 2>/dev/null | head
+          for f in shots/*.jpg; do sips -Z 1100 $f >/dev/null; done
+          git config user.name bot; git config user.email bot@local; git add -f shots; git commit -qm "capturas"; git push

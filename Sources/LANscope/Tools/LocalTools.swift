@@ -64,6 +64,7 @@ struct PortScanTool: View {
             }
             Text("Escanea solo equipos tuyos o con permiso de su dueño.").font(.footnote).foregroundStyle(Theme.secondary)
         }
+        .onAppear { if !Demo.screen.isEmpty { start() } }
         .onDisappear(perform: stop)
     }
 

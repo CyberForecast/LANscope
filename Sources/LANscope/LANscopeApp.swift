@@ -16,7 +16,7 @@ struct LANscopeApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            DemoRoot()
                 .environmentObject(store)
                 .environmentObject(network)
                 .environmentObject(scanner)

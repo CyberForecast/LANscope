@@ -49,6 +49,7 @@ struct PingTool: View {
                 }
             }
         }
+        .onAppear { if !Demo.screen.isEmpty { start() } }
         .onDisappear(perform: stop)
     }
 

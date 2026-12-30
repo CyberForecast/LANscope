@@ -16,6 +16,7 @@ struct WebTool: View {
             }
             if let r = result { report(r) }
         }
+        .onAppear { if Demo.screen == "web" { address = "https://www.apple.com"; start() } }
         .onDisappear(perform: stop)
     }
 
