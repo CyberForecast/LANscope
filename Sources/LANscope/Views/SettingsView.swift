@@ -11,7 +11,7 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { Group {
                 Section {
                     Toggle("Identificar equipos", isOn: $store.data.settings.identifyDevices)
                     Toggle("Buscar servicios abiertos", isOn: $store.data.settings.scanPorts)
@@ -45,9 +45,8 @@ struct SettingsView: View {
                 Section { NavigationLink("Qué permite y qué no permite iOS") { LimitsView() } } footer: {
                     Text("Los datos se guardan solo en este iPhone. Escanea únicamente redes tuyas o con permiso de su dueño.")
                 }
-            }
-            .scrollContentBackground(.hidden)
-            .background(Theme.background.ignoresSafeArea())
+            }.listRowBackground(Theme.card) }
+            .formStyle()
             .navigationTitle("Ajustes")
             .onAppear { csv = store.exportCSV(); json = store.exportJSON() }
             .confirmationDialog("Se borrarán equipos, redes, escaneos y cambios. Los monitores se conservan.", isPresented: $confirm, titleVisibility: .visible) {

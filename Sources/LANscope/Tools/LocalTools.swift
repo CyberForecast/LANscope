@@ -123,6 +123,12 @@ struct PortScanTool: View {
 struct SecurityTool: View {
     @EnvironmentObject private var store: AppStore
 
+    static func headline(high: Int, medium: Int) -> String {
+        if high > 0 { return high == 1 ? "Hay 1 punto importante" : "Hay \(high) puntos importantes" }
+        if medium > 0 { return medium == 1 ? "Hay 1 punto que conviene revisar" : "Hay \(medium) puntos que conviene revisar" }
+        return "Nada preocupante"
+    }
+
     var body: some View {
         let items = store.devices.map { (device: $0, risks: RiskAdvisor.findings(ports: $0.ports)) }.filter { !$0.risks.isEmpty }
         let high = items.flatMap(\.risks).filter { $0.level == .high }.count
@@ -133,7 +139,7 @@ struct SecurityTool: View {
                 EmptyState(symbol: "lock.shield", title: "Primero escanea tu red", text: "Esta revisión usa los servicios encontrados en el último escaneo.")
             } else {
                 Card {
-                    Text(high > 0 ? "Hay \(high) puntos importantes" : medium > 0 ? "Hay \(medium) puntos que conviene revisar" : "Nada preocupante")
+                    Text(SecurityTool.headline(high: high, medium: medium))
                         .font(.title3.weight(.semibold)).foregroundStyle(high > 0 ? Theme.bad : medium > 0 ? Theme.warn : Theme.good)
                     Text("Se basa en los puertos abiertos de \(store.devices.count) equipos. No comprueba contraseñas ni fallos del software.").font(.subheadline).foregroundStyle(Theme.secondary)
                 }

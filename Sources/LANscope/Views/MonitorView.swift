@@ -58,6 +58,9 @@ struct MonitorView: View {
             ActionButton(title: "Comprobar todo", symbol: "arrow.clockwise", running: monitor.isChecking, disabled: active.isEmpty) {
                 if monitor.isChecking { run?.cancel() } else { run = Task { await monitor.checkAll(store) } }
             }
+            HStack {
+            Text("Repetir").font(.subheadline).foregroundStyle(Theme.secondary)
+            Spacer()
             Picker("Repetir con la app abierta", selection: Binding(
                 get: { store.data.settings.autoMonitorSeconds },
                 set: { store.data.settings.autoMonitorSeconds = $0; monitor.setAuto(store, active: true) }
@@ -67,7 +70,7 @@ struct MonitorView: View {
                 Text("Cada minuto").tag(60)
                 Text("Cada 5 minutos").tag(300)
             }
-            .font(.subheadline)
+            }
         }
     }
 
@@ -223,12 +226,12 @@ struct TargetEditor: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { Group {
                 Section {
                     Picker("Tipo", selection: $draft.kind) { ForEach(TargetKind.allCases) { Label($0.label, systemImage: $0.symbol).tag($0) } }
                 } footer: { Text(help) }
                 Section("Dirección") {
-                    TextField(draft.kind == .web ? "https://ejemplo.com" : "192.168.1.10 o ejemplo.com", text: $draft.address)
+                    TextField(placeholder, text: $draft.address)
                         .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                     if draft.kind == .tcp { TextField("Puerto", text: $port).keyboardType(.numberPad) }
                 }
@@ -242,7 +245,8 @@ struct TargetEditor: View {
                 } header: { Text("Opciones") } footer: {
                     if draft.kind == .web { Text("«Aceptar certificado propio» sirve para routers y NAS de casa. No lo actives en webs de internet.") }
                 }
-            }
+            }.listRowBackground(Theme.card) }
+            .formStyle()
             .navigationTitle(target == nil ? "Añadir" : "Editar")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -252,6 +256,9 @@ struct TargetEditor: View {
         }
         .preferredColorScheme(.dark)
     }
+
+    // Como String y no como literal: SwiftUI convertiría la dirección en un enlace.
+    private var placeholder: String { draft.kind == .web ? "https://ejemplo.com" : "192.168.1.10 o ejemplo.com" }
 
     private var help: String {
         switch draft.kind {
